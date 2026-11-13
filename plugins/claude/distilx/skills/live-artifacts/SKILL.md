@@ -6,9 +6,11 @@ allowed-tools: [mcp__plugin_distilx_DistilX__distilx_ping, mcp__plugin_distilx_D
 
 # Live artifacts on DistilX
 
-These rules hold for any artifact showing DistilX data. Once you have chosen what to build, also read:
+These rules hold for any artifact showing DistilX data. <!-- claude:kinds -->Once you have chosen what to build, also read:
 - `references/dashboard.md` for a Dashboard, an artifact of Claude's Dashboard type;
 - `references/page.md` for a page, an artifact with the `mcp` capability.
+
+A replace on the branch an artifact reads refreshes the artifact at once, with no agent turn.<!-- /claude -->
 
 They keep an artifact verifiable: every value comes from saved project logic, its sources are recorded, and the viewer can trace each value back to the project. Rules marked as conventions are defaults you may change with the user, saying why. Other rules are fixed, apart from the parts the user may skip.
 
@@ -19,13 +21,13 @@ They keep an artifact verifiable: every value comes from saved project logic, it
 - Send logic found while exploring to the DistilX agent as intent and decisions, marked as decided by the user or assumed by you, never as code.
 - A table over `max_rows` (at most 1000) is aggregated or paged by a request input.
 - Convention: ask for the fewest endpoints. Data that takes the same request and is shown together comes from one endpoint, for example one options endpoint for every pick list. Optional request tables let one endpoint serve requests that differ only by optional inputs.
-- Convention: the options response marks each pick list's default in a boolean `selected` column, which arrives as the text `"1"` or `"0"` (`1` or `0` once a loader turns it into a number), and returns a one-row defaults table for free inputs. One defaults table in the project sets these and the endpoint sheet's control defaults.
+- Convention: the options response marks each pick list's default in a boolean `selected` column, which arrives as the text `"1"` or `"0"` (`1` or `0` once turned into a number), and returns a one-row defaults table for free inputs. One defaults table in the project sets these and the endpoint sheet's control defaults.
 - Convention: a filter where several values can be picked reads an optional one-column request table of its own. Ask the agent to read it in the response as a set, never with `FIRST`, where no rows or an NA value means every value. The artifact passes the picked values as a list in that field where `request_schema` allows an array.
 - The DistilX agent doesn't know `!api_optional`: when asking for an optional input or request table, name the decorator, and check `optional` in `distilx_list_endpoints` on the branch before the artifact relies on it.
 
 ## Artifact code
 
-Artifact code is a page's scripts, or a Dashboard's page and loaders.
+Artifact code is all of the artifact's code.
 
 - Call with `raw: true` and set `max_rows`.
 - A DOUBLE column whose `format` is `DATE` holds day numbers counted from 1899-12-30.
@@ -38,7 +40,7 @@ Artifact code is a page's scripts, or a Dashboard's page and loaders.
 - Upload nothing while where the data came from is open.
 - Data you upload with `distilx_upload_project_file` records where it came from and when it was retrieved: `source` and `retrieved` columns in the file, or a sources table the agent adds to the project, whichever fits. A file from one source records it once.
 - An upload belongs to the branch it went into: upload on the branch you build on, or without `branch` and then build on the branch it returns. On a project you created empty in this chat, upload with its created `branch.id`.
-- A replace on the branch an artifact reads refreshes the artifact at once, with no agent turn; when that branch is the default branch, the `distilx` skill's "Replacing files" rules apply.
+- A replace on the default branch, when an artifact reads it, follows the `distilx` skill's "Replacing files" rules.
 - Never invent a source or a retrieval date: ask where data the user supplied came from and when it was retrieved.
 - Endpoints return the sources with the data. The artifact shows each source and its retrieval date with the values it backs, in their tooltip unless the user asks for another place or the artifact fits one better, and never as a value it charts, counts or filters.
 - A value combining several sources links the sheet that lists them. Imported data names its import and dataset, from `distilx_list_sources`.
@@ -75,7 +77,7 @@ Artifact code is a page's scripts, or a Dashboard's page and loaders.
    - deleting it breaks the artifact.
 
    Point to the project with `distilx_show`, passing the endpoint sheet; links in the artifact stay plain links.
-5. Right before publishing a page or writing a Dashboard, run on the branch the artifact reads each distinct artifact call once with the defaults, compare each endpoint-sheet control's default with the options response's defaults, and run `distilx_check_project` with the `controls` check, `max_controls` covering the endpoint sheet's controls. A control's default is its `value` from `distilx_list_controls`, or, when `value` is null, its `value_expression` evaluated with `distilx_calculate` on that branch. Fix a failure through the agent on a branch before publishing. On a private project, then share as Sharing says: the artifact holds `share_link` and `expires_at` in its join or access banner.
+5. Right before publishing the artifact, run on the branch the artifact reads each distinct artifact call once with the defaults, compare each endpoint-sheet control's default with the options response's defaults, and run `distilx_check_project` with the `controls` check, `max_controls` covering the endpoint sheet's controls. A control's default is its `value` from `distilx_list_controls`, or, when `value` is null, its `value_expression` evaluated with `distilx_calculate` on that branch. Fix a failure through the agent on a branch before publishing. On a private project, then share as Sharing says, putting `share_link` and `expires_at` in the artifact.
 
 An artifact that still calls `distilx_calculate` is rebuilt on endpoints once the open choices are settled, never republished as is.
 
@@ -85,11 +87,13 @@ An artifact that still calls `distilx_calculate` is rebuilt on endpoints once th
 - With the docs skipped, the tracing gives only links and sources, never text you wrote.
 - Endpoints only and the artifact-code rules are never skipped.
 
+<!-- claude:connector -->
 ## Connector
 
 - Use the claude.ai DistilX connector of this session, never the plugin's server or a `host:` server. Every artifact call names it <!-- connector -->`DistilX`<!-- /connector -->, unless a page's publish result states another display name; then that page uses that one. Never derive the name from the tool names.
 - Without a claude.ai DistilX connector in the session, stop and tell the user.
 - No artifact calls a tool that writes or drives the DistilX agent, except a page's `distilx_accept_invitation` with a `share_link` from `distilx_share_project`.
+<!-- /claude -->
 
 ## Disclaimer
 
@@ -101,8 +105,8 @@ A project in the public bucket needs no share: the artifact shows its `link` and
 
 An artifact on a private branch calls no share tool and holds no `share_link`: only its owner can open the branch.
 
-On a private project, call `distilx_share_project` in the conversation before every publish, a republish included, unless the user said not to share or the artifact reads a private branch. Take `share_link` and `expires_at` from its result, never from the artifact's source, and put them in the artifact: a page shows them in its join banner and declares `distilx_accept_invitation`, a Dashboard in its access banner offering the link with its expiry. The reference has the details. Relay to the user:
-- that the link reaches only the people they share the artifact with;
+On a private project, call `distilx_share_project` in the conversation before every publish, a republish included, unless the user said not to share or the artifact reads a private branch. Take `share_link` and `expires_at` from its result, never from the artifact's source, and put them in the artifact: <!-- claude:share -->a page shows them in its join banner and declares `distilx_accept_invitation`, a Dashboard in its access banner offering the link with its expiry<!-- /claude -->. The reference has the details. Relay to the user:
+- that the link reaches the people they share the artifact with and anyone they pass it on to who can sign in;
 - what the tool description says joining grants, agent conversations included;
 - the expiry (`reused` links keep their own date);
 - the inputs `warnings` say were left out: viewers cannot compute without them;

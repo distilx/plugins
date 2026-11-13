@@ -27,15 +27,13 @@ Rules for a Dashboard of DistilX data, on top of `SKILL.md`. Where the Dashboard
 
 ## Loaders
 
-In the raw answer, `results`, `columns` and `row_counts` are keyed by response table, and `truncated` and `warnings` cover the whole answer. Each source has a loader that only reshapes it:
+`references/answers.md` gives the raw answer's shape, its failures and the access banner. Each source has a loader that only reshapes it:
 - rows from `results[<table>]`;
 - DOUBLE cells as numbers;
 - DATE columns as dates, by the column's entry in `columns[<table>]`;
-- `cut` when `row_counts[<table>]` exceeds the rows returned. `truncated` covers every table of the answer, so never use it for one table.
+- `cut` when the table is cut.
 
-A loader also throws, in DistilX's words, on a failure inside a successful answer:
-- a column in `columns[<table>]` with an `error`, whose values are left out of the rows;
-- a warning starting `computation outlasted`, the timeout. Other warnings are not failures.
+A loader also throws on each failure `references/answers.md` lists.
 
 A loader never uses `call`. The dashboard declares no `dash.calc`: a total or a share is an endpoint column.
 
@@ -46,9 +44,7 @@ A loader never uses `call`. The dashboard declares no `dash.calc`: a total or a 
 
 ## Access banner
 
-- On a private project, except on a private branch, the page holds the `share_link` and `expires_at` from `distilx_share_project`.
-- When a DistilX source fails with a message containing `access_denied: `, the page shows one banner naming the project.
-- With a `share_link` before its `expires_at`, the banner offers the link with its expiry, to open and accept in DistilX and then reload. Otherwise it says to ask the author.
+The page shows the access banner of `references/answers.md`.
 
 ## Hand-over
 
