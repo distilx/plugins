@@ -17,6 +17,11 @@ Get new versions with `/plugin marketplace update distilx`, or turn on auto-upda
 
 **Cursor:** a team admin imports this repository under Dashboard, Settings, Plugins.
 
+## Guides
+
+- [Set up DistilX in Claude](docs/claude.md): Claude Code, claude.ai, Claude Desktop and Cowork
+- [Set up DistilX in ChatGPT](docs/chatgpt.md): Developer mode and workspace apps
+
 ## Contents
 
 | Plugin | What it is |
