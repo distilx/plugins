@@ -16,6 +16,7 @@ It takes about three minutes. All you need is your DistilX account. ChatGPT sees
    | Authentication | OAuth |
    | Client | User-defined client |
    | Client ID | `chatgpt` |
+   | Token endpoint auth method | None |
 
    Leave the client secret empty.
 4. Save, then sign in with your DistilX account.
@@ -28,6 +29,7 @@ If you don't see **Developer mode**, your workspace admin has to allow it, or se
 | What you see | What to do |
 |---|---|
 | The sign-in page shows an error about the client | Check that you chose **User-defined client** and entered `chatgpt` as the Client ID. |
+| "Some app settings were rejected" when you save | Set **Token endpoint auth method** to **None**, then check the other values against the table above. |
 | ChatGPT can't reach DistilX | Check the URL: copy it again from the table above. |
 | DistilX doesn't answer in a chat | Turn on **DistilX** for that chat. |
 | A project is missing | ChatGPT sees what your DistilX account sees. Ask the project's owner to share it with you. |
